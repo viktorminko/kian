@@ -39,7 +39,7 @@ cat > "$APP_DIR/Contents/Info.plist" << 'PLIST'
     <key>CFBundleDisplayName</key>
     <string>Kian</string>
     <key>CFBundleIdentifier</key>
-    <string>com.braz.kian</string>
+    <string>app.getkian</string>
     <key>CFBundleVersion</key>
     <string>1.0.0</string>
     <key>CFBundleShortVersionString</key>
@@ -89,7 +89,7 @@ cat > "$INSTALLER_APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundleDisplayName</key>
     <string>Install Kian</string>
     <key>CFBundleIdentifier</key>
-    <string>com.braz.kian.installer</string>
+    <string>app.getkian.installer</string>
     <key>CFBundleVersion</key>
     <string>1.0.0</string>
     <key>CFBundleExecutable</key>
