@@ -18,7 +18,8 @@ import (
 )
 
 type App struct {
-	cfg pipeline.Config
+	cfg     pipeline.Config
+	version string
 
 	mu        sync.Mutex
 	recording bool
@@ -33,8 +34,8 @@ type App struct {
 	mSystem     *systray.MenuItem
 }
 
-func NewApp(cfg pipeline.Config) *App {
-	return &App{cfg: cfg}
+func NewApp(cfg pipeline.Config, version string) *App {
+	return &App{cfg: cfg, version: version}
 }
 
 func (a *App) Run() {
@@ -69,7 +70,7 @@ func (a *App) onReady() {
 	systray.AddSeparator()
 
 	mAbout := systray.AddMenuItem("About", "About Kian")
-	mAbout.Click(func() { showAboutDialog() })
+	mAbout.Click(func() { a.showAboutDialog() })
 
 	systray.AddSeparator()
 
@@ -78,6 +79,7 @@ func (a *App) onReady() {
 		a.stop()
 		systray.Quit()
 	})
+
 }
 
 func (a *App) handleStopClick() {
@@ -99,13 +101,14 @@ func showErrorDialog(err error) {
 	).Start()
 }
 
-func showAboutDialog() {
-	script := `set result to button returned of (display dialog "Kian — Audio Transcription
+func (a *App) showAboutDialog() {
+	script := fmt.Sprintf(`set result to button returned of (display dialog "Kian — Audio Transcription
+Version %s
 
 https://getkian.app" buttons {"Website", "OK"} default button "OK" with title "About Kian" with icon note)
 if result is "Website" then
 	open location "https://getkian.app"
-end if`
+end if`, a.version)
 	exec.Command("osascript", "-e", script).Start()
 }
 

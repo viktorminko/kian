@@ -12,7 +12,9 @@ export LIBRARY_PATH="$WHISPER_DIR/build/src:$WHISPER_DIR/build/ggml/src:$WHISPER
 export CGO_CFLAGS="-I$(brew --prefix portaudio)/include"
 export CGO_LDFLAGS="-L$ROOT_DIR/third_party/portaudio_static -framework Foundation -framework Metal -framework MetalKit -framework Accelerate -framework CoreAudio -framework AudioToolbox -framework AudioUnit -framework CoreFoundation -framework CoreServices"
 
-echo "=== Building kian ==="
+VERSION="${VERSION:-dev}"
+
+echo "=== Building kian (version: $VERSION) ==="
 
 if [ ! -d "$WHISPER_DIR/build" ]; then
     echo "whisper.cpp not built. Run 'make setup' first."
@@ -20,7 +22,7 @@ if [ ! -d "$WHISPER_DIR/build" ]; then
 fi
 
 cd "$ROOT_DIR"
-go build -o kian ./cmd/kian
+go build -ldflags "-X main.version=$VERSION" -o kian ./cmd/kian
 
 echo "=== Creating Kian.app bundle ==="
 
@@ -105,9 +107,9 @@ cd "$DIST_DIR"
 tar czf "$INSTALLER_APP/Contents/Resources/Kian.app.tar.gz" "Kian.app"
 
 # --- Install script (stored as a resource, run in Terminal) ---
-cat > "$INSTALLER_APP/Contents/Resources/install.sh" << 'INSTALL_SH'
-#!/usr/bin/env bash
-set -euo pipefail
+# Inject VERSION (heredoc is single-quoted so we prepend it separately)
+printf '#!/usr/bin/env bash\nset -euo pipefail\nVERSION="%s"\n' "$VERSION" > "$INSTALLER_APP/Contents/Resources/install.sh"
+cat >> "$INSTALLER_APP/Contents/Resources/install.sh" << 'INSTALL_SH'
 
 INSTALL_DIR="$HOME/Applications"
 APP_NAME="Kian.app"
@@ -119,7 +121,7 @@ MODEL_SHA256="1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
 ARCHIVE="$1"
 
 echo ""
-echo "=== Kian Installer ==="
+echo "=== Kian Installer ($VERSION) ==="
 echo ""
 
 # --- Extract app (preserve model across updates) ---

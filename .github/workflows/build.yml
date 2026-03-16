@@ -45,12 +45,6 @@ jobs:
           cmake -B build -DGGML_METAL=ON -DBUILD_SHARED_LIBS=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DCMAKE_INCLUDE_PATH="$(pwd)/ggml/include:$(pwd)/include"
           cmake --build build --config Release -j "$(sysctl -n hw.ncpu)"
 
-      - name: Run tests
-        run: make test
-
-      - name: Build DMG
-        run: bash scripts/package.sh
-
       - name: Determine version
         id: version
         run: |
@@ -64,6 +58,12 @@ jobs:
             PATCH=$(echo "$LATEST" | cut -d. -f3)
             echo "tag=${MAJOR}.${MINOR}.$((PATCH + 1))" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Run tests
+        run: make test
+
+      - name: Build DMG
+        run: VERSION=${{ steps.version.outputs.tag }} bash scripts/package.sh
 
       - name: Create release
         uses: softprops/action-gh-release@v2

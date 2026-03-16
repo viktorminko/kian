@@ -14,6 +14,8 @@ import (
 	"kian/internal/ui"
 )
 
+var version = "dev"
+
 func main() {
 	modelPath, outputDir := paths.ResolveForBundle()
 	setupLogging(outputDir)
@@ -30,7 +32,7 @@ func main() {
 		Threads:   config.DefaultThreads,
 	}
 
-	app := ui.NewApp(cfg)
+	app := ui.NewApp(cfg, version)
 	app.Run()
 }
 

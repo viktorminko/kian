@@ -13,8 +13,10 @@ export CGO_LDFLAGS := -L$(ROOT_DIR)/third_party/portaudio_static -framework Foun
 setup:
 	@bash scripts/setup.sh
 
+VERSION ?= dev
+
 build:
-	go build -o kian ./cmd/kian
+	go build -ldflags "-X main.version=$(VERSION)" -o kian ./cmd/kian
 
 run: build
 	./kian
